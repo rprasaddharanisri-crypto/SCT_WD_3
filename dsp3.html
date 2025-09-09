@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HTML & CSS Quiz</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f0f0;
+      color: #333;
+      padding: 40px 20px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    .quiz-container {
+      background: #fff;
+      padding: 30px 40px;
+      width: 400px;
+      border-radius: 12px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+      text-align: center;
+    }
+
+    #timer {
+      font-weight: bold;
+      color: #ff6700;
+      font-size: 1.1rem;
+      margin-bottom: 20px;
+    }
+
+    #question {
+      font-size: 1.2rem;
+      margin-bottom: 30px;
+      min-height: 48px;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .option {
+      background: #e0e0e0;
+      border-radius: 8px;
+      padding: 12px 20px;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.3s;
+      font-size: 1rem;
+      border: 2px solid transparent;
+    }
+
+    .option:hover {
+      background: #d1d1d1;
+    }
+
+    .option.selected {
+      background: #007bff;
+      color: white;
+      border-color: #0056b3;
+    }
+
+    button#nextBtn {
+      margin-top: 30px;
+      padding: 12px 30px;
+      font-size: 1rem;
+      background-color: #007bff;
+      border: none;
+      color: #fff;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+      width: 100%;
+    }
+
+    button#nextBtn:hover {
+      background-color: #0056b3;
+    }
+    body.dark {
+      background: #121212;
+      color: #eee;
+    }
+    body.dark .quiz-container {
+    background: #1e1e1e;
+    box-shadow: 0 0 10px rgba(255,255,255,0.1);
+    }
+    body.dark .option {
+      background: #2c2c2c;
+      color: #ccc;
+    }
+    body.dark .option.selected {
+      background: #3399ff;
+      border-color: #2277dd;
+    }
+    body.dark input[type="text"] {
+      background-color: #333;
+      color: #fff;
+      border-color: #555;
+    }
+    body.dark .explanation {
+      background: #1a2b3a;
+      border-left-color: #3399ff;
+    }
+    .explanation {
+      margin-top: 25px;
+      padding: 15px 20px;
+      background: #eef6ff;
+      border-left: 5px solid #007bff;
+      font-size: 0.9rem;
+      display: none;
+      text-align: left;
+    }
+
+    #progress {
+      font-weight: 600;
+      margin-bottom: 15px;
+      color: #555;
+    }
+
+    input[type="text"] {
+      padding: 10px;
+      font-size: 1rem;
+      border: 2px solid #ccc;
+      border-radius: 6px;
+      width: 100%;
+    }
+
+    input[type="radio"],
+    input[type="checkbox"] {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="quiz-container">
+    <div id="timer">Time Left: 15s</div>
+    <div id="progress">Question 1 of X</div>
+    <div id="question">Loading question...</div>
+    <form id="quizForm" class="options"></form>
+    <button id="nextBtn" disabled>Next</button>
+    <div id="explanation" class="explanation"></div>
+    <button onclick="toggleDarkMode()" style="position: absolute; top: 20px; right: 20px;">🌓</button>
+  </div>
+  <script>
+    const questions = [
+      {
+        type: "single",
+        category: "HTML",
+        difficulty: "Easy",
+        question: "Which HTML tag is used to define the largest heading?",
+        options: ["<head>", "<h1>", "<heading>", "<h6>"],
+        answer: "<h1>",
+        explanation: "<h1> defines the largest heading."
+      },
+      {
+        type: "single",
+        category: "HTML",
+        difficulty: "Easy",
+        question: "Which character is used to indicate an end tag?",
+        options: ["*", "/", "<", "^"],
+        answer: "/",
+        explanation: "HTML end tags use the '/' character, e.g. </p>."
+      },
+      {
+        type: "single",
+        category: "HTML",
+        difficulty: "Easy",
+        question: "Which tag is used to create a numbered (ordered) list?",
+        options: ["<dl>", "<ul>", "<list>", "<ol>"],
+        answer: "<ol>",
+        explanation: "<ol> creates an ordered list."
+      },
+      {
+        type: "single",
+        category: "HTML",
+        difficulty: "Easy",
+        question: "What HTML tag makes a new line?",
+        options: ["<a>", "<tr>", "<img />", "<br />"],
+        answer: "<br />",
+        explanation: "<br /> inserts a line break in HTML."
+      },
+      {
+        type: "single",
+        category: "HTML",
+        difficulty: "Easy",
+        question: "What HTML tag do you put things in if you want them to appear on the page?",
+        options: ["<html>", "<head>", "<body>", "<p>"],
+        answer: "<body>",
+        explanation: "The <body> tag contains all content that appears on the page."
+      },
+      {
+        type: "single",
+        category: "CSS",
+        difficulty: "Easy",
+        question: "What tag attribute can you put CSS code into?",
+        options: ["title", "height", "style", "width"],
+        answer: "style",
+        explanation: "Inline CSS styles are added using the style attribute."
+      },
+      {
+        type: "single",
+        category: "HTML",
+        difficulty: "Easy",
+        question: "What tag do you use to put a title on a table?",
+        options: ["<tr>", "<caption>", "<th>", "<title>"],
+        answer: "<caption>",
+        explanation: "<caption> is used to define a title or explanation for a table."
+      },
+      {
+        type: "multi",
+        category: "HTML",
+        difficulty: "Medium",
+        question: "Which of the following are valid heading tags in HTML?",
+        options: ["<h1>", "<h5>", "<heading>", "<h7>"],
+        answer: ["<h1>", "<h5>"],
+        explanation: "Valid HTML heading tags range from <h1> to <h6>."
+      },
+      {
+        type: "fill",
+        category: "HTML",
+        difficulty: "Easy",
+        question: "What tag is used to insert a line break in HTML?",
+        options: [],
+        answer: "<br>",
+        explanation: "The <br> or <br /> tag is used to insert a line break in HTML."
+      },
+      {
+        type: "fill",
+        category: "CSS",
+        difficulty: "Easy",
+        question: "Which CSS property is used to change the text color?",
+        options: [],
+        answer: "color",
+        explanation: "The color property is used to change text color in CSS."
+      }
+    ];
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let timerInterval;
+    let timeLeft = 15;
+
+    const timerEl = document.getElementById("timer");
+    const questionEl = document.getElementById("question");
+    const progressEl = document.getElementById("progress");
+    const quizForm = document.getElementById("quizForm");
+    const nextBtn = document.getElementById("nextBtn");
+    const explanationEl = document.getElementById("explanation");
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      timeLeft = 15;
+      timerEl.textContent = `Time Left: ${timeLeft}s`;
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        timerEl.textContent = `Time Left: ${timeLeft}s`;
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          alert("Time's up!");
+          submitAnswer(true);
+        }
+      }, 1000);
+    }
+
+    function loadQuestion() {
+      explanationEl.style.display = 'none';
+      nextBtn.disabled = true;
+      quizForm.innerHTML = "";
+
+      const q = questions[currentQuestionIndex];
+      progressEl.textContent = `Question ${currentQuestionIndex + 1} of ${questions.length}`;
+      questionEl.textContent = q.question;
+
+      if (q.type === "single") {
+        q.options.forEach(opt => {
+          const div = document.createElement("div");
+          div.className = "option";
+          div.textContent = opt;
+          div.dataset.value = opt;
+          div.addEventListener("click", () => {
+            [...quizForm.children].forEach(c => c.classList.remove("selected"));
+            div.classList.add("selected");
+            nextBtn.disabled = false;
+          });
+          quizForm.appendChild(div);
+        });
+            } else if (q.type === "multi") {
+        q.options.forEach(opt => {
+          const div = document.createElement("div");
+          div.className = "option";
+          div.textContent = opt;
+          div.dataset.value = opt;
+          div.addEventListener("click", () => {
+            div.classList.toggle("selected");
+            const selected = quizForm.querySelectorAll(".option.selected");
+            nextBtn.disabled = selected.length === 0;
+          });
+          quizForm.appendChild(div);
+        });
+      } else if (q.type === "fill") {
+        const input = document.createElement("input");
+        input.type = "text";
+        input.placeholder = "Type your answer...";
+        input.addEventListener("input", () => {
+          nextBtn.disabled = input.value.trim() === "";
+        });
+        quizForm.appendChild(input);
+      }
+
+      startTimer();
+    }
+
+    function submitAnswer(auto = false) {
+      clearInterval(timerInterval);
+
+      const q = questions[currentQuestionIndex];
+      let userAnswer;
+
+      if (q.type === "single") {
+        const selected = quizForm.querySelector(".option.selected");
+        userAnswer = selected ? selected.dataset.value : null;
+      } else if (q.type === "multi") {
+        const selected = [...quizForm.querySelectorAll(".option.selected")].map(el => el.dataset.value);
+        userAnswer = selected.length ? selected : null;
+      } else if (q.type === "fill") {
+        const input = quizForm.querySelector("input");
+        userAnswer = input ? input.value.trim() : null;
+      }
+
+      if (!userAnswer && !auto) {
+        alert("Please provide an answer.");
+        startTimer();
+        return;
+      }
+      if (q.type === "multi") {
+        const correct = q.answer.sort().toString();
+        const user = (userAnswer || []).sort().toString();
+        if (correct === user) score++;
+      } else {
+        if (userAnswer === q.answer) score++;
+      }
+      explanationEl.textContent = "Explanation: " + q.explanation;
+      explanationEl.style.display = "block";
+      nextBtn.disabled = true;
+      setTimeout(() => {
+        explanationEl.style.display = "none";
+        currentQuestionIndex++;
+        if (currentQuestionIndex < questions.length) {
+          loadQuestion();
+        } else {
+          showResults();
+        }
+      }, 2500);
+    }
+
+    function showResults() {
+      document.querySelector(".quiz-container").innerHTML = `
+        <h2>Quiz Completed!</h2>
+        <p>Your Score: ${score} / ${questions.length}</p>
+        <button onclick="location.reload()">Restart Quiz</button>
+      `;
+    }
+
+    nextBtn.addEventListener("click", () => submitAnswer());
+    loadQuestion();
+    function toggleDarkMode() {
+      document.body.classList.toggle("dark");
+    }
+
+  </script>
+</body>
+</html>
+
+
+
+
+
